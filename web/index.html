@@ -10,6 +10,17 @@
 	<link rel="stylesheet" href="../shared/themes/tokens.css">
 	<link rel="stylesheet" href="../shared/themes/app.css">
 	<link rel="stylesheet" href="../shared/themes/motion.css">
+	<!-- Sentry: errors and page-load timings, so breakages get noticed. No replay, no cookies, no IPs, no console lines. -->
+	<script src="https://browser.sentry-cdn.com/11.23.0/bundle.tracing.min.js" integrity="sha384-2YbXV5KQkGzJTAMFjIh8BNUmVNA5y7Y/x5XVi3Yck30DjyxfL8gCvuu2kKpqrYdw" crossorigin="anonymous"></script>
+	<script>
+	  window.Sentry && Sentry.init({
+	    dsn: "https://ae026263755b36ea002018f22e11cfab@o4512556870402048.ingest.us.sentry.io/4512556992757760",
+	    environment: /^(localhost|127\.|\[::1\]|$)/.test(location.hostname) ? "development" : "production",
+	    integrations: [Sentry.browserTracingIntegration()],
+	    tracesSampleRate: 0.1,
+	    beforeBreadcrumb: function (b) { return b.category === "console" ? null : b; }
+	  });
+	</script>
 	<script>
 		// Apply the saved theme before the first paint so dark mode never flashes light.
 		try {
