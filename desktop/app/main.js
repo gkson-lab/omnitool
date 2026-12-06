@@ -1,6 +1,28 @@
 // OmniTool desktop: the Electron main process. The UI is the shared web app; this file adds the native features.
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, ClipboardItem, nativeImage, screen, desktopCapturer, Menu } = require('electron');
+// Sentry: crashes and errors from the main process (and native crashes of any window) go to Sentry so they can be
+// fixed. No prompts, files, clipboard or keys: AI integrations are left out and request data is dropped.
+// OMNITOOL_SENTRY=0 turns it off. Optional: OmniTool runs the same without the package installed.
+try {
+	if (process.env.OMNITOOL_SENTRY !== '0') {
+		const Sentry = require('@sentry/electron/main');
+		Sentry.init({
+			dsn: process.env.OMNITOOL_SENTRY_DSN || 'https://ae026263755b36ea002018f22e11cfab@o4512556870402048.ingest.us.sentry.io/4512556992757760',
+			release: 'omnitool@' + require('./package.json').version,
+			environment: process.argv.includes('--dev') ? 'development' : 'production',
+			tracesSampleRate: 0.1,
+			integrations: (all) => all.filter((i) => !/ai|anthropic|openai|google|langchain|mcp|RequestData|LocalVariables/i.test(i.name)),
+			beforeSend(event) {
+				delete event.request;
+				delete event.user;
+				return event;
+			},
+		});
+	}
+} catch (e) {
+	// @sentry/electron isn't installed yet (an older install): carry on without it.
+}
 const path = require('path');
 const fs = require('fs');
 const { Config, Secrets } = require('./native/config');

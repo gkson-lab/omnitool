@@ -9,6 +9,7 @@
     "start": "electron ."
   },
   "dependencies": {
+    "@sentry/electron": "^8.5.0",
     "koffi": "3.3.2"
   },
   "devDependencies": {
